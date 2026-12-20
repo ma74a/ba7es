@@ -13,6 +13,8 @@ class Settings(BaseSettings):
     gemini_api_key: SecretStr
     gemini_model: str
 
+    tavily_api_key: SecretStr
+
 
 def get_settings():
     """get settings"""
