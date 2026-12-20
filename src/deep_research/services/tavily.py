@@ -1,0 +1,29 @@
+from tavily import TavilyClient
+
+from deep_research.schemas.search import (
+    SearchRequest,
+    SearchResult,
+    SearchResponse
+)
+from deep_research.services.exceptions import SearchProviderError
+
+
+class TavilySearchProvider:
+    """Tavily Implementation of SearchProvider Interface"""
+    def __init__(self, api_key: str) -> None:
+        self._client = TavilyClient(api_key=api_key)
+
+    def search(self, request: SearchRequest) -> SearchResponse:
+        """Execute a search and normalize the Tavily response."""
+        try:
+            response = self._client.search(
+                query=request.query,
+                max_results=request.max_results,
+                topic=request.topic,
+                include_raw_content=False
+            )
+            return SearchResponse.model_validate(response)
+        except Exception as exc:
+            raise SearchProviderError(
+                f"Tavily search failed: {exc}"
+            ) from exc
