@@ -9,6 +9,7 @@ dependencies = [
     "langchain-google-genai>=4.6.0",
     "pydantic-settings>=2.16.4",
     "python-dotenv>=1.2.4",
+    "tavily-python>=0.8.5",
 ]
 
 [dependency-groups]
