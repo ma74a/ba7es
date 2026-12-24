@@ -1,5 +1,9 @@
 
 tests/
+PROGRESS.md
+tavily_test.py
+structure.txt
+test.py
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
