@@ -13,6 +13,9 @@ class Settings(BaseSettings):
     gemini_api_key: SecretStr
     gemini_model: str
 
+    ollama_model: str = "granite4:latest"
+    ollama_host: str = "http://localhost:11434"
+
     tavily_api_key: SecretStr
 
 
