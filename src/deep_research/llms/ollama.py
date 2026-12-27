@@ -1,7 +1,7 @@
 from typing import TypeVar
 
-import ollama
-from pydantic import BaseModel, ValidationError
+from langchain_ollama import ChatOllama
+from pydantic import BaseModel
 
 from deep_research.llms.base import (
     LLMProviderError,
@@ -12,44 +12,55 @@ T = TypeVar("T", bound=BaseModel)
 
 
 class OllamaLLM:
-    """Ollama implementation of the StructuredLLM interface."""
+    """Ollama implementation of the StructuredLLM interface using LangChain."""
 
     def __init__(
         self,
         model: str = "granite4:latest",
         host: str | None = None,
     ) -> None:
-        self.client = ollama.Client(host=host)
         self.model = model
+        self.client = ChatOllama(
+            model=model,
+            base_url=host,
+            temperature=0.2,
+        )
 
     def generate_structured(
         self,
         prompt: str,
         response_model: type[T],
     ) -> T:
-        """Generate a structured response using Ollama."""
+        """Generate a structured response using LangChain's ChatOllama."""
 
         try:
-            response = self.client.chat(
-                model=self.model,
-                messages=[{"role": "user", "content": prompt}],
-                format=response_model.model_json_schema(),
-                options={"temperature": 0.2},
+            structured_llm = self.client.with_structured_output(
+                response_model,
+                method="json_schema",
+                include_raw=True,
             )
+            response = structured_llm.invoke(prompt)
         except Exception as exc:
             raise LLMProviderError(
                 "Failed to generate a response using Ollama."
             ) from exc
 
-        content = response.message.content
-        if not content:
+        raw = response.get("raw")
+        if raw is None or not raw.content:
             raise LLMResponseError(
                 "Ollama returned an empty response."
             )
 
-        try:
-            return response_model.model_validate_json(content)
-        except (ValidationError, ValueError) as exc:
+        parsing_error = response.get("parsing_error")
+        parsed = response.get("parsed")
+        if parsing_error is not None:
             raise LLMResponseError(
                 "Ollama returned an invalid response."
-            ) from exc
+            ) from parsing_error
+
+        if not isinstance(parsed, response_model):
+            raise LLMResponseError(
+                "Ollama returned an invalid response."
+            )
+
+        return parsed
