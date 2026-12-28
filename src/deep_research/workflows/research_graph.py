@@ -1,19 +1,35 @@
 from langgraph.graph import StateGraph, START, END
+from langgraph.types import interrupt
 from typing import Dict
 
 from deep_research.agents.scoping import ScopingAgent
 from deep_research.agents.planner import ResearchPlanner
-from deep_research.workflows.state import ResearchState
+from deep_research.workflows.state import ResearchState, ClarificationMessage
 
 
 def build_research_graph(
     scoping_agent: ScopingAgent,
-    research_planner: ResearchPlanner
+    research_planner: ResearchPlanner,
+    checkpointer=None
 ):
-    """Build the initial research planning workflow."""
+    """Build the interactive research workflow."""
+    def build_scoping_message(state: ResearchState) -> str:
+        """Build the conversation context for the scoping agent."""
+        messages = [f"User: {state['user_query']}"]
+        for item in state.get("clarification_history", []):
+            messages.append(f"Assistant: {item['question']}")
+            messages.append(f"User: {item['answer']}")
+
+        return "\n\n".join(messages)
+
     def scoping_node(state: ResearchState) -> Dict:
         """Analyze the user query and determine its scope."""
-        result = scoping_agent.run(messages=state["user_query"])
+        messages = build_scoping_message(state=state)
+
+        result = scoping_agent.run(messages=messages)
+        print("result in scoping agent node: \n")
+        print(result)
+        print(50*"#")
 
         if result.clarification.need_clarification:
             return {
@@ -21,7 +37,33 @@ def build_research_graph(
                 "verification": result.clarification.verification
             }
         return {
-            "research_brief": result.research_brief.research_brief
+            "research_brief": result.research_brief.research_brief,
+            "clarification_question": None,
+            "verification": result.clarification.verification,
+        }
+
+    def clarification_node(state: ResearchState) -> Dict:
+        """Pause execution and collect the user's clarification."""
+        answer = interrupt({
+            "question": state["clarification_question"],
+            "verification": state.get("verification"),
+            "instruction": "Please provide your clarification.",
+        })
+        if not isinstance(answer, str) or not answer.strip():
+            raise ValueError("Clarification answer cannot be empty.")
+
+        history: list[ClarificationMessage] = list(
+            state.get("clarification_history", [])
+        )
+
+        history.append({
+            "question": state["clarification_question"],
+            "answer": answer.strip(),
+        })
+
+        return {
+            "clarification_history": history,
+            "clarification_question": None,
         }
 
     def planning_node(state: ResearchState) -> Dict:
@@ -42,6 +84,7 @@ def build_research_graph(
     graph = StateGraph(ResearchState)
 
     graph.add_node("scoping_node", scoping_node)
+    graph.add_node("clarification_node", clarification_node)
     graph.add_node("planning_node", planning_node)
 
     graph.add_edge(START, "scoping_node")
@@ -49,10 +92,11 @@ def build_research_graph(
         source="scoping_node",
         path=route_after_scoping,
         path_map={
-            "clarification": END,
+            "clarification": "clarification_node",
             "planning":"planning_node"
         }
     )
+    graph.add_edge("clarification_node", "scoping_node")
     graph.add_edge("planning_node", END)
 
-    return graph.compile()
+    return graph.compile(checkpointer=checkpointer)
