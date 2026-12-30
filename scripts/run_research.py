@@ -9,6 +9,7 @@ from deep_research.agents.scoping import ScopingAgent
 from deep_research.config import get_settings
 from deep_research.llms.langchain_gemini import LangChainGeminiLLM
 from deep_research.services.deep_search import DeepSearchService
+from deep_research.services.evidence_processor import EvidenceProcessor
 from deep_research.services.quick_search import QuickSearchService
 from deep_research.services.research_executor import ResearchExecutor
 from deep_research.services.tavily import TavilySearchProvider
@@ -67,6 +68,42 @@ def display_research_execution(result: dict) -> None:
             print(f"     Score: {source.score:.2f}")
             if source.snippet:
                 print(f"     Snippet: {source.snippet[:200]}")
+
+    print("\n" + "=" * 60)
+
+
+def display_evidence_processing(result: dict) -> None:
+    """Display processed evidence passages for the research plan."""
+    evidence = result.get("evidence_processing")
+    if evidence is None:
+        print("\nNo evidence processing results were returned.")
+        return
+
+    print("\n" + "=" * 60)
+    print("EVIDENCE PROCESSING")
+    print("=" * 60)
+    print(f"\nTopic: {evidence.research_topic}")
+    print(f"Sources processed: {evidence.total_sources_processed}")
+    print(f"Passages collected: {evidence.total_passages}")
+
+    for question_result in evidence.question_results:
+        question = question_result.question
+        print(f"\n[{question.id}] {question.question}")
+        print(f"Sources processed: {question_result.sources_processed}")
+        print(
+            f"Sources without content: "
+            f"{question_result.sources_without_content}"
+        )
+        print(f"Passages: {len(question_result.passages)}")
+
+        for index, passage in enumerate(question_result.passages, start=1):
+            print(
+                f"  {index}. {passage.source_title} "
+                f"(passage {passage.passage_index}, {passage.content_origin})"
+            )
+            print(f"     URL: {passage.source_url}")
+            print(f"     Score: {passage.source_score:.2f}")
+            print(f"     Text: {passage.text[:200]}")
 
     print("\n" + "=" * 60)
 
@@ -149,12 +186,14 @@ def main():
         quick_search=quick_search,
         deep_search=deep_search,
     )
+    evidence_processor = EvidenceProcessor()
 
     checkpointer = InMemorySaver()
     graph = build_research_graph(
         scoping_agent=scoping_agent,
         research_planner=research_planner,
         research_executor=research_executor,
+        evidence_processor=evidence_processor,
         checkpointer=checkpointer,
     )
 
@@ -166,6 +205,7 @@ def main():
     if result.get("research_plan"):
         display_research_plan(result)
         display_research_execution(result)
+        display_evidence_processing(result)
     else:
         print("\nThe research workflow finished without a plan.")
 
