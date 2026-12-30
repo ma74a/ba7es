@@ -5,11 +5,15 @@ from typing import Dict
 from deep_research.agents.scoping import ScopingAgent
 from deep_research.agents.planner import ResearchPlanner
 from deep_research.workflows.state import ResearchState, ClarificationMessage
+from deep_research.services.research_executor import ResearchExecutor
+from deep_research.services.evidence_processor import EvidenceProcessor
 
 
 def build_research_graph(
     scoping_agent: ScopingAgent,
     research_planner: ResearchPlanner,
+    research_executor: ResearchExecutor,
+    evidence_processor: EvidenceProcessor,
     checkpointer=None
 ):
     """Build the interactive research workflow."""
@@ -74,6 +78,21 @@ def build_research_graph(
         return {"research_plan": research_plan}
 
 
+    def research_execution_node(state: ResearchState) -> dict:
+        research_execution = research_executor.run(
+            state["research_plan"]
+        )
+
+        return {"research_execution": research_execution}
+
+    def evidence_processing_node(state: ResearchState) -> dict:
+        evidence = evidence_processor.process(
+            state["research_execution"]
+        )
+
+        return {"evidence_processing": evidence}
+
+
     def route_after_scoping(state: ResearchState) -> str:
         """Choose the next node based on the scoping result."""
         if state.get("clarification_question"):
@@ -86,6 +105,11 @@ def build_research_graph(
     graph.add_node("scoping_node", scoping_node)
     graph.add_node("clarification_node", clarification_node)
     graph.add_node("planning_node", planning_node)
+    graph.add_node("evidence_processing", evidence_processing_node)
+    graph.add_node(
+        "research_execution",
+        research_execution_node,
+    )
 
     graph.add_edge(START, "scoping_node")
     graph.add_conditional_edges(
@@ -97,6 +121,8 @@ def build_research_graph(
         }
     )
     graph.add_edge("clarification_node", "scoping_node")
-    graph.add_edge("planning_node", END)
+    graph.add_edge("planning_node", "research_execution")
+    graph.add_edge("research_execution", "evidence_processing")
+    graph.add_edge("evidence_processing", END)
 
     return graph.compile(checkpointer=checkpointer)
