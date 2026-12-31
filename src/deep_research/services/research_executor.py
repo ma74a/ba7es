@@ -1,3 +1,22 @@
+"""Service that executes a ResearchPlan via quick/deep search and deduplicates sources.
+
+Responsibility:
+    Run every planned research question by dispatching its search queries to
+    either QuickSearchService or DeepSearchService and keeping the
+    highest-scoring source per normalized URL within each question.
+Inputs / Outputs:
+    Receives a ResearchPlan; produces a ResearchExecutionResult with
+    per-question executed queries and deduplicated ResearchSource lists.
+Interactions:
+    Depends on QuickSearchService, DeepSearchService,
+    SearchRequest, ResearchPlan, ResearchQuestion,
+    ResearchSource, ResearchQuestionResult, and
+    ResearchExecutionResult; called by workflows.research_graph.
+Out of scope:
+    Does not generate plans, execute queries concurrently, deduplicate sources
+    across different questions, or split text into evidence passages.
+"""
+
 from deep_research.schemas.execution import (
     ResearchExecutionResult,
     ResearchQuestionResult,

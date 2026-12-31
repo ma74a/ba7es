@@ -1,3 +1,20 @@
+"""SearchProvider adapter backed by the Tavily Search API.
+
+Responsibility:
+    Execute web searches through TavilyClient without raw content, validate
+    responses into SearchResponse, and wrap client errors in
+    SearchProviderError.
+Inputs / Outputs:
+    Initialized with api_key: str. search receives a SearchRequest;
+    produces a validated SearchResponse.
+Interactions:
+    Uses tavily.TavilyClient, SearchRequest, SearchResponse, and
+    SearchProviderError (note: SearchResult is imported but unused).
+Out of scope:
+    Does not fetch full webpage content (include_raw_content=False),
+    deduplicate results, load .env settings, or handle retries.
+"""
+
 from tavily import TavilyClient
 
 from deep_research.schemas.search import (

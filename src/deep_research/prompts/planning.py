@@ -1,3 +1,19 @@
+"""Prompt template and builder for decomposing a research brief into a plan.
+
+Responsibility:
+    Define RESEARCH_PLANNING_PROMPT (guidelines for question count, 1-5
+    queries per question, and quick/deep strategy selection) and inject
+    runtime inputs into it.
+Inputs / Outputs:
+    build_research_planning_prompt receives research_brief: str and
+    reads date.today().isoformat(); returns a formatted prompt string.
+Interactions:
+    Uses datetime.date from the standard library; called by
+    ResearchPlanner.
+Out of scope:
+    Does not invoke an LLM, validate the resulting ResearchPlan schema, or
+    check the brief for missing clarification.
+"""
 
 from datetime import date
 

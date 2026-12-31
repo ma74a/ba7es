@@ -1,3 +1,19 @@
+"""Prompt templates and builders for clarification checks and research brief creation.
+
+Responsibility:
+    Provide CLARIFICATION_PROMPT and RESEARCH_BRIEF_PROMPT along with
+    helper functions to inject conversation history and the current ISO date.
+Inputs / Outputs:
+    build_clarification_prompt and build_research_brief_prompt receive
+    messages: str and inject get_current_date(); each returns a
+    formatted prompt string.
+Interactions:
+    Uses datetime.date from the standard library; called by
+    ScopingAgent and tested in tests/test_scoping_prompts.py.
+Out of scope:
+    Does not call an LLM, format multi-turn message arrays into strings, or
+    validate ClarificationDecision / ResearchBrief outputs.
+"""
 
 from datetime import date
 

@@ -1,3 +1,21 @@
+"""Pydantic schemas for scoping clarification decisions, research briefs, and results.
+
+Responsibility:
+    Enforce structural invariants for the scoping stage: a question is required
+    when clarification is needed, a verification message is required otherwise,
+    and ResearchBrief must be present if and only if clarification is not
+    needed.
+Inputs / Outputs:
+    Accepts scoping decision flags, optional question/verification strings, and
+    optional brief text (min 10 chars); produces validated
+    ClarificationDecision, ResearchBrief, and ScopingResult models.
+Interactions:
+    Uses pydantic model_validator; used by ScopingAgent, workflow
+    tests, and tests/test_research_schemas.py.
+Out of scope:
+    Does not call LLMs, store multi-turn clarification history, or prompt users.
+"""
+
 from pydantic import BaseModel, Field, model_validator
 
 
@@ -47,7 +65,7 @@ class ResearchBrief(BaseModel):
 class ScopingResult(BaseModel):
     """Represent the result of the scoping workflow."""
     clarification: ClarificationDecision
-    research_brief: ResearchBrief=Field(
+    research_brief: ResearchBrief | None=Field(
         default=None,
         description="Generated research brief when the request is ready"
     )

@@ -1,3 +1,23 @@
+"""Deep search service that deduplicates results and extracts top webpage contents.
+
+Responsibility:
+    Execute a search, deduplicate URLs keeping the highest-scoring hit, extract
+    full content for up to max_sources_to_extract top sources, and merge
+    extraction successes, failures, or missing results back into sources.
+Inputs / Outputs:
+    Receives a SearchRequest (configured with SearchProvider,
+    ContentExtractor, and max_sources_to_extract >= 1); produces a
+    SearchServiceResponse with strategy="deep" and ResearchSource
+    items tagged with extraction_status.
+Interactions:
+    Depends on SearchProvider, ContentExtractor, SearchRequest,
+    SearchResult, ExtractionRequest, ResearchSource, and
+    SearchServiceResponse.
+Out of scope:
+    Does not chunk extracted text into evidence passages, run multiple queries,
+    or swallow exceptions raised by the search/extraction providers.
+"""
+
 from deep_research.schemas.extraction import ExtractionRequest
 from deep_research.schemas.search import SearchRequest, SearchResult
 from deep_research.schemas.source import (

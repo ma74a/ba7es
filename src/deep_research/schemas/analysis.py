@@ -1,3 +1,21 @@
+"""Pydantic schemas for research findings, evidence conflicts, and analysis results.
+
+Responsibility:
+    Define typed models for per-question and aggregated evidence analysis
+    outputs, plus summary count properties (total_findings,
+    total_conflicts).
+Inputs / Outputs:
+    Accepts structured dicts/kwargs matching ResearchFinding,
+    EvidenceConflict (min 2 evidence IDs), QuestionAnalysis, and
+    ResearchAnalysisResult; produces validated Pydantic model instances.
+Interactions:
+    Uses pydantic.BaseModel / Field; consumed by EvidenceAnalyzer,
+    EvidenceAnalysisService, and tests/test_evidence_analyzer.py.
+Out of scope:
+    Does not check that cited evidence_ids actually exist in input passages
+    or enforce question_id matching (handled by EvidenceAnalyzer).
+"""
+
 from typing import Literal
 from pydantic import BaseModel, Field
 

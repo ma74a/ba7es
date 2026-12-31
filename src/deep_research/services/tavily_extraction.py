@@ -1,3 +1,21 @@
+"""ContentExtractor adapter backed by the Tavily Extract API.
+
+Responsibility:
+    Call Tavily's extraction endpoint requesting markdown output, forward
+    optional query/chunk settings together, validate the response, and normalize
+    SDK errors into ExtractionProviderError.
+Inputs / Outputs:
+    Initialized with api_key: str. extract receives an
+    ExtractionRequest; produces a validated ExtractionResponse with
+    succeeded pages and failed URLs.
+Interactions:
+    Uses tavily.TavilyClient, ExtractionRequest,
+    ExtractionResponse, and ExtractionProviderError.
+Out of scope:
+    Does not perform web search, select/limit which URLs to extract, load
+    credentials from .env, or implement retries.
+"""
+
 from tavily import TavilyClient
 
 from deep_research.schemas.extraction import (

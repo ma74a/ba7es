@@ -1,3 +1,21 @@
+"""StructuredLLM adapter for local Ollama models using LangChain's ChatOllama.
+
+Responsibility:
+    Provide a local Ollama implementation of StructuredLLM with strict
+    checks on raw content, parsing errors, and output model type.
+Inputs / Outputs:
+    Initialized with model (default "granite4:latest") and optional
+    host (mapped to base_url). generate_structured receives
+    prompt: str and response_model; returns a validated T instance
+    using temperature=0.2 and include_raw=True.
+Interactions:
+    Uses langchain_ollama.ChatOllama and raises LLMProviderError /
+    LLMResponseError from deep_research.llms.base.
+Out of scope:
+    Does not start or manage the Ollama daemon, pull models, read config from
+    .env, or handle unstructured text/streaming calls.
+"""
+
 from typing import TypeVar
 
 from langchain_ollama import ChatOllama

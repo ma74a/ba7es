@@ -1,3 +1,22 @@
+"""Pydantic schemas for traceable evidence passages and processed question evidence.
+
+Responsibility:
+    Model normalized, traceable text passages (with UUID evidence_id) and
+    question/run-level processing containers with total_passages and
+    total_sources_processed properties.
+Inputs / Outputs:
+    Accepts passage metadata, 0-1 source_score, non-whitespace text,
+    and content_origin ("snippet" or "extracted_content"); produces
+    validated models and serializes source_url as a string.
+Interactions:
+    Depends on ResearchQuestion from schemas.planning; used by
+    EvidenceProcessor, EvidenceAnalyzer, EvidenceAnalysisService,
+    prompts.analysis, and workflows.state.
+Out of scope:
+    Does not clean, split, deduplicate, or clamp scores for source text
+    (handled by EvidenceProcessor implementations).
+"""
+
 from pydantic import (
     BaseModel,
     Field,

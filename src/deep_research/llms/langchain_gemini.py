@@ -1,3 +1,19 @@
+"""StructuredLLM adapter for Gemini using LangChain's ChatGoogleGenerativeAI.
+
+Responsibility:
+    Provide a LangChain-backed Gemini implementation of the structured-output
+    interface with deterministic decoding (temperature=0).
+Inputs / Outputs:
+    Initialized with api_key: str and model: str.
+    generate_structured receives prompt: str and response_model;
+    returns an instance validated via json_schema structured output.
+Interactions:
+    Uses langchain_google_genai.ChatGoogleGenerativeAI and raises
+    LLMProviderError / LLMResponseError from deep_research.llms.base.
+Out of scope:
+    Does not call the Google GenAI SDK directly, read .env settings, expose
+    LangChain runnable chains/callbacks, or handle free-form text responses.
+"""
 
 from langchain_google_genai import ChatGoogleGenerativeAI
 from pydantic import BaseModel

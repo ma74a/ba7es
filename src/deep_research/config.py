@@ -1,3 +1,20 @@
+"""Application settings loader backed by environment variables and `.env`.
+
+Responsibility:
+    Centralize typed configuration for LLM and search provider credentials and
+    default model settings via Settings and get_settings().
+Inputs / Outputs:
+    Reads environment variables and .env (UTF-8, ignoring unknown keys);
+    produces a Settings instance with SecretStr API keys and string
+    model/host defaults.
+Interactions:
+    Uses pydantic.SecretStr and pydantic_settings.BaseSettings; called
+    by CLI entry-point scripts in scripts/.
+Out of scope:
+    Does not cache settings (each call instantiates Settings), validate
+    credentials against remote APIs, or instantiate LLM/search clients.
+"""
+
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 

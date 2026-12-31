@@ -1,3 +1,22 @@
+"""Pydantic schemas for normalized research sources and search service responses.
+
+Responsibility:
+    Provide a unified source representation across quick and deep search runs,
+    tracking extraction status/errors and serializing HttpUrl values as plain
+    strings for LangGraph msgpack checkpointing.
+Inputs / Outputs:
+    Accepts title, URL, snippet, optional extracted content, score, and
+    extraction status; produces ResearchSource and SearchServiceResponse
+    models with successful_extractions and failed_extractions counts.
+Interactions:
+    Uses pydantic.field_serializer; consumed by QuickSearchService,
+    DeepSearchService, ResearchExecutor, EvidenceProcessor, and
+    schemas.execution.
+Out of scope:
+    Does not perform search/extraction requests, clamp relevance scores, or
+    chunk text into evidence passages.
+"""
+
 from pydantic import BaseModel, Field, HttpUrl, field_serializer
 from typing import List, Literal
 

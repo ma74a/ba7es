@@ -1,3 +1,21 @@
+"""Pydantic schemas for webpage content extraction requests and provider responses.
+
+Responsibility:
+    Define provider-agnostic request and response models for extracting webpage
+    text, including bounds on URL count (1-20), depth, and chunks_per_source
+    (1-5).
+Inputs / Outputs:
+    Accepts URLs, optional query, depth, and chunk limits (or provider result
+    payloads); produces validated ExtractionRequest, ExtractedPage,
+    FailedExtraction, and ExtractionResponse instances.
+Interactions:
+    Uses pydantic HttpUrl validation; shared by ContentExtractor,
+    TavilyContentExtractor, DeepSearchService, and tests.
+Out of scope:
+    Does not perform HTTP/API extraction calls or merge extracted content into
+    ResearchSource objects.
+"""
+
 from pydantic import BaseModel, Field, HttpUrl
 from typing import List, Literal
 

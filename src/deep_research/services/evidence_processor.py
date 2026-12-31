@@ -1,3 +1,22 @@
+"""Service that splits retrieved research sources into bounded evidence passages.
+
+Responsibility:
+    Transform gathered research sources into traceable, length-bounded
+    EvidencePassage chunks via process(), preferring extracted webpage
+    content over snippets and counting empty sources.
+Inputs / Outputs:
+    Receives a ResearchExecutionResult (configured with positive
+    max_passage_chars, default 1200); produces an
+    EvidenceProcessingResult with per-question passages and counts.
+Interactions:
+    Uses ResearchExecutionResult, ResearchSource, EvidencePassage,
+    QuestionEvidence, and EvidenceProcessingResult; called by
+    workflows.research_graph and scripts/run_research.py.
+Out of scope:
+    Does not reorder sources by score, normalize internal whitespace, apply
+    overlapping windows, deduplicate passages, or run LLM analysis.
+"""
+
 import re
 
 from deep_research.schemas.evidence import (

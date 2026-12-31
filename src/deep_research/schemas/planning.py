@@ -1,3 +1,22 @@
+"""Pydantic schemas for structured research questions and validated research plans.
+
+Responsibility:
+    Model individual research tasks (ResearchQuestion) and full plans
+    (ResearchPlan), enforcing query count/length limits and unique question
+    IDs across a plan.
+Inputs / Outputs:
+    Accepts topic, question IDs, objectives, 1-5 queries (>=3 chars each), and
+    quick/deep strategy (default "deep"); produces validated
+    ResearchPlan instances (1-10 questions).
+Interactions:
+    Uses pydantic model_validator; consumed by ResearchPlanner,
+    ResearchExecutor, EvidenceProcessor, EvidenceAnalyzer,
+    prompts.analysis, schemas.evidence/execution, and
+    workflows.state.
+Out of scope:
+    Does not generate questions via an LLM or execute any search strategy.
+"""
+
 from pydantic import BaseModel, Field, model_validator
 from typing import Literal, List, Annotated
 

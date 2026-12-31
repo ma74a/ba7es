@@ -1,3 +1,20 @@
+"""Quick search service returning snippet-only sources without webpage extraction.
+
+Responsibility:
+    Execute a lightweight search pass and convert provider results directly
+    into ResearchSource objects without requesting full webpage content.
+Inputs / Outputs:
+    Receives a SearchRequest; produces a SearchServiceResponse with
+    strategy="quick" and sources marked
+    extraction_status="not_requested" (content=None).
+Interactions:
+    Depends on SearchProvider, SearchRequest, ResearchSource, and
+    SearchServiceResponse; called by ResearchExecutor.
+Out of scope:
+    Does not invoke a ContentExtractor, deduplicate URLs, sort results, or
+    chunk snippets into passages.
+"""
+
 from deep_research.schemas.search import SearchRequest
 from deep_research.schemas.source import (
     ResearchSource,

@@ -1,3 +1,20 @@
+"""Pydantic schemas for aggregated search execution results across a research plan.
+
+Responsibility:
+    Represent the gathered sources and executed queries for each question and
+    across an entire plan, exposing total_questions and total_sources.
+Inputs / Outputs:
+    Accepts ResearchQuestion, executed_queries: list[str], and
+    sources: list[ResearchSource]; produces validated
+    ResearchQuestionResult and ResearchExecutionResult instances.
+Interactions:
+    Depends on ResearchQuestion and ResearchSource; produced by
+    ResearchExecutor and consumed by EvidenceProcessor and
+    workflows.state.
+Out of scope:
+    Does not execute queries, deduplicate sources, or extract/chunk text.
+"""
+
 from pydantic import BaseModel, Field
 from typing import List
 
