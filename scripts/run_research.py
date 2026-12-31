@@ -1,14 +1,37 @@
+"""Interactive CLI runner for the full LangGraph deep research workflow.
+
+Responsibility:
+    Wire together all production agents, search/extraction services, evidence
+    analysis, and the LangGraph workflow, then drive interactive clarification
+    turns and display the final outputs in the terminal.
+Inputs / Outputs:
+    Receives a research topic via positional CLI argument or stdin (plus
+    interactive clarification answers); prints formatted plan, execution,
+    evidence-processing, and research-analysis sections to stdout.
+Interactions:
+    Connects get_settings, LangChainGeminiLLM, ScopingAgent,
+    ResearchPlanner, EvidenceAnalyzer, TavilySearchProvider,
+    TavilyContentExtractor, QuickSearchService, DeepSearchService,
+    ResearchExecutor, EvidenceProcessor, EvidenceAnalysisService,
+    build_research_graph, and InMemorySaver.
+Out of scope:
+    Does not run final report synthesis, persist checkpoints across process
+    restarts, or expose a non-interactive API/UI.
+"""
+
 import argparse
 from uuid import uuid4
 
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 
+from deep_research.agents.evidence_analyzer import EvidenceAnalyzer
 from deep_research.agents.planner import ResearchPlanner
 from deep_research.agents.scoping import ScopingAgent
 from deep_research.config import get_settings
 from deep_research.llms.langchain_gemini import LangChainGeminiLLM
 from deep_research.services.deep_search import DeepSearchService
+from deep_research.services.evidence_analysis import EvidenceAnalysisService
 from deep_research.services.evidence_processor import EvidenceProcessor
 from deep_research.services.quick_search import QuickSearchService
 from deep_research.services.research_executor import ResearchExecutor
@@ -108,6 +131,45 @@ def display_evidence_processing(result: dict) -> None:
     print("\n" + "=" * 60)
 
 
+def display_research_analysis(result: dict) -> None:
+    """Display analyzed findings, conflicts, and gaps for the research plan."""
+    analysis = result.get("research_analysis")
+    if analysis is None:
+        print("\nNo research analysis results were returned.")
+        return
+
+    print("\n" + "=" * 60)
+    print("RESEARCH ANALYSIS")
+    print("=" * 60)
+    print(f"\nTopic: {analysis.research_topic}")
+    print(f"Questions analyzed: {len(analysis.question_analyses)}")
+    print(f"Total findings: {analysis.total_findings}")
+    print(f"Total conflicts: {analysis.total_conflicts}")
+
+    for question_analysis in analysis.question_analyses:
+        print(f"\n[{question_analysis.question_id}]")
+        if question_analysis.insufficient_evidence:
+            print("Insufficient evidence: True")
+
+        print(f"Findings: {len(question_analysis.findings)}")
+        for index, finding in enumerate(question_analysis.findings, start=1):
+            print(f"  {index}. ({finding.confidence}) {finding.claim}")
+            print(f"     Explanation: {finding.explanation}")
+            print(f"     Evidence IDs: {', '.join(finding.evidence_ids)}")
+
+        print(f"Conflicts: {len(question_analysis.conflicts)}")
+        for index, conflict in enumerate(question_analysis.conflicts, start=1):
+            print(f"  {index}. {conflict.description}")
+            print(f"     Evidence IDs: {', '.join(conflict.evidence_ids)}")
+
+        if question_analysis.evidence_gaps:
+            print("Evidence gaps:")
+            for gap in question_analysis.evidence_gaps:
+                print(f"  - {gap}")
+
+    print("\n" + "=" * 60)
+
+
 def run_interactive_session(graph, user_query):
     """Run a research workflow with interactive clarification."""
     config = {
@@ -187,6 +249,10 @@ def main():
         deep_search=deep_search,
     )
     evidence_processor = EvidenceProcessor()
+    evidence_analyzer = EvidenceAnalyzer(llm=llm)
+    evidence_analysis_service = EvidenceAnalysisService(
+        analyzer=evidence_analyzer
+    )
 
     checkpointer = InMemorySaver()
     graph = build_research_graph(
@@ -194,6 +260,7 @@ def main():
         research_planner=research_planner,
         research_executor=research_executor,
         evidence_processor=evidence_processor,
+        evidence_analysis_service=evidence_analysis_service,
         checkpointer=checkpointer,
     )
 
@@ -206,6 +273,7 @@ def main():
         display_research_plan(result)
         display_research_execution(result)
         display_evidence_processing(result)
+        display_research_analysis(result)
     else:
         print("\nThe research workflow finished without a plan.")
 
