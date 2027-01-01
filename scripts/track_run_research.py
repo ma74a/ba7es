@@ -3,12 +3,13 @@
 Responsibility:
     Run the same LangGraph research workflow as ``scripts/run_research.py``
     while streaming each completed node as a numbered, human-readable step so
-    progress can be followed live from CLI input through evidence analysis.
+    progress can be followed live from CLI input through report writing.
 Inputs / Outputs:
     Receives a research topic via positional CLI argument or stdin (plus
     interactive clarification answers); prints an execution track as the graph
     runs, then reuses run_research.py's formatted display functions for the
-    final plan, execution, evidence-processing, and research-analysis output.
+    final plan, execution, evidence-processing, research-analysis,
+    research-synthesis, and research-report output.
 Interactions:
     Mirrors the dependency wiring in run_research.py and imports its display
     helpers; consumes updates from ``graph.stream(..., stream_mode="updates")``
@@ -26,6 +27,8 @@ from langgraph.types import Command
 
 from deep_research.agents.evidence_analyzer import EvidenceAnalyzer
 from deep_research.agents.planner import ResearchPlanner
+from deep_research.agents.report_writer import ReportWriter
+from deep_research.agents.research_synthesizer import ResearchSynthesizer
 from deep_research.agents.scoping import ScopingAgent
 from deep_research.config import get_settings
 from deep_research.llms.langchain_gemini import LangChainGeminiLLM
@@ -33,7 +36,9 @@ from deep_research.services.deep_search import DeepSearchService
 from deep_research.services.evidence_analysis import EvidenceAnalysisService
 from deep_research.services.evidence_processor import EvidenceProcessor
 from deep_research.services.quick_search import QuickSearchService
+from deep_research.services.report_assembly import ReportAssemblyService
 from deep_research.services.research_executor import ResearchExecutor
+from deep_research.services.research_synthesis import ResearchSynthesisService
 from deep_research.services.tavily import TavilySearchProvider
 from deep_research.services.tavily_extraction import TavilyContentExtractor
 from deep_research.workflows.research_graph import build_research_graph
@@ -44,6 +49,8 @@ try:
         display_research_analysis,
         display_research_execution,
         display_research_plan,
+        display_research_report,
+        display_research_synthesis,
     )
 except ImportError:
     from scripts.run_research import (
@@ -51,6 +58,8 @@ except ImportError:
         display_research_analysis,
         display_research_execution,
         display_research_plan,
+        display_research_report,
+        display_research_synthesis,
     )
 
 NODE_TRACK_DESCRIPTIONS = {
@@ -60,6 +69,8 @@ NODE_TRACK_DESCRIPTIONS = {
     "research_execution": "Run quick/deep searches and content extraction",
     "evidence_processing": "Split collected sources into evidence passages",
     "evidence_analysis": "Analyze evidence into findings and conflicts",
+    "research_synthesis": "Synthesize analyses into one answer",
+    "report_writing": "Write and assemble the final cited research report",
 }
 
 
@@ -120,6 +131,26 @@ def summarize_track_update(node_name: str, update: dict) -> list[str]:
             )
             lines.append(f"Findings: {analysis.total_findings}")
             lines.append(f"Conflicts: {analysis.total_conflicts}")
+
+    elif node_name == "research_synthesis":
+        synthesis = update.get("research_synthesis")
+        if synthesis is not None:
+            lines.append(f"Topic: {synthesis.research_topic}")
+            lines.append(f"Findings: {len(synthesis.findings)}")
+            lines.append(
+                "Unresolved conflicts: "
+                f"{len(synthesis.unresolved_conflicts)}"
+            )
+            lines.append(f"Evidence gaps: {len(synthesis.evidence_gaps)}")
+            lines.append(f"Limitations: {len(synthesis.limitations)}")
+
+    elif node_name == "report_writing":
+        report = update.get("research_report")
+        if report is not None:
+            lines.append(f"Title: {report.title}")
+            lines.append(f"Sections: {len(report.sections)}")
+            lines.append(f"References: {len(report.references)}")
+            lines.append(f"Limitations: {len(report.limitations)}")
 
     return lines
 
@@ -255,6 +286,12 @@ def main():
     evidence_analysis_service = EvidenceAnalysisService(
         analyzer=evidence_analyzer
     )
+    research_synthesizer = ResearchSynthesizer(llm=llm)
+    research_synthesis_service = ResearchSynthesisService(
+        synthesizer=research_synthesizer
+    )
+    report_writer = ReportWriter(llm=llm)
+    report_assembly_service = ReportAssemblyService()
 
     checkpointer = InMemorySaver()
     graph = build_research_graph(
@@ -263,6 +300,9 @@ def main():
         research_executor=research_executor,
         evidence_processor=evidence_processor,
         evidence_analysis_service=evidence_analysis_service,
+        research_synthesis_service=research_synthesis_service,
+        report_writer=report_writer,
+        report_assembly_service=report_assembly_service,
         checkpointer=checkpointer,
     )
 
@@ -276,6 +316,8 @@ def main():
         display_research_execution(result)
         display_evidence_processing(result)
         display_research_analysis(result)
+        display_research_synthesis(result)
+        display_research_report(result)
     else:
         print("\nThe research workflow finished without a plan.")
 

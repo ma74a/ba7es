@@ -2,20 +2,23 @@
 
 Responsibility:
     Wire together all production agents, search/extraction services, evidence
-    analysis, and the LangGraph workflow, then drive interactive clarification
-    turns and display the final outputs in the terminal.
+    analysis, research synthesis, report writing/assembly, and the LangGraph
+    workflow, then drive interactive clarification turns and display the final
+    outputs in the terminal.
 Inputs / Outputs:
     Receives a research topic via positional CLI argument or stdin (plus
     interactive clarification answers); prints formatted plan, execution,
-    evidence-processing, and research-analysis sections to stdout.
+    evidence-processing, research-analysis, research-synthesis, and
+    research-report sections to stdout.
 Interactions:
-    Connects get_settings, LangChainGeminiLLM, ScopingAgent,
-    ResearchPlanner, EvidenceAnalyzer, TavilySearchProvider,
+    Connects get_settings, LangChainGeminiLLM, ScopingAgent, ResearchPlanner,
+    EvidenceAnalyzer, ResearchSynthesizer, ReportWriter, TavilySearchProvider,
     TavilyContentExtractor, QuickSearchService, DeepSearchService,
     ResearchExecutor, EvidenceProcessor, EvidenceAnalysisService,
-    build_research_graph, and InMemorySaver.
+    ResearchSynthesisService, ReportAssemblyService, build_research_graph,
+    and InMemorySaver.
 Out of scope:
-    Does not run final report synthesis, persist checkpoints across process
+    Does not write the report to a file, persist checkpoints across process
     restarts, or expose a non-interactive API/UI.
 """
 
@@ -27,6 +30,8 @@ from langgraph.types import Command
 
 from deep_research.agents.evidence_analyzer import EvidenceAnalyzer
 from deep_research.agents.planner import ResearchPlanner
+from deep_research.agents.report_writer import ReportWriter
+from deep_research.agents.research_synthesizer import ResearchSynthesizer
 from deep_research.agents.scoping import ScopingAgent
 from deep_research.config import get_settings
 from deep_research.llms.langchain_gemini import LangChainGeminiLLM
@@ -34,7 +39,9 @@ from deep_research.services.deep_search import DeepSearchService
 from deep_research.services.evidence_analysis import EvidenceAnalysisService
 from deep_research.services.evidence_processor import EvidenceProcessor
 from deep_research.services.quick_search import QuickSearchService
+from deep_research.services.report_assembly import ReportAssemblyService
 from deep_research.services.research_executor import ResearchExecutor
+from deep_research.services.research_synthesis import ResearchSynthesisService
 from deep_research.services.tavily import TavilySearchProvider
 from deep_research.services.tavily_extraction import TavilyContentExtractor
 from deep_research.workflows.research_graph import build_research_graph
@@ -170,6 +177,79 @@ def display_research_analysis(result: dict) -> None:
     print("\n" + "=" * 60)
 
 
+def display_research_synthesis(result: dict) -> None:
+    """Display the synthesized answer, findings, conflicts, and gaps."""
+    synthesis = result.get("research_synthesis")
+    if synthesis is None:
+        print("\nNo research synthesis results were returned.")
+        return
+
+    print("\n" + "=" * 60)
+    print("RESEARCH SYNTHESIS")
+    print("=" * 60)
+    print(f"\nTopic: {synthesis.research_topic}")
+    print(f"\nOverall answer:\n{synthesis.overall_answer}")
+
+    print(f"\nFindings: {len(synthesis.findings)}")
+    for index, finding in enumerate(synthesis.findings, start=1):
+        print(f"  {index}. ({finding.confidence}) {finding.claim}")
+        print(f"     Explanation: {finding.explanation}")
+        print(f"     Evidence IDs: {', '.join(finding.evidence_ids)}")
+        print(f"     Question IDs: {', '.join(finding.question_ids)}")
+
+    print(f"\nUnresolved conflicts: {len(synthesis.unresolved_conflicts)}")
+    for index, conflict in enumerate(synthesis.unresolved_conflicts, start=1):
+        print(f"  {index}. {conflict.description}")
+        print(f"     Evidence IDs: {', '.join(conflict.evidence_ids)}")
+        print(f"     Question IDs: {', '.join(conflict.question_ids)}")
+
+    if synthesis.evidence_gaps:
+        print("\nEvidence gaps:")
+        for gap in synthesis.evidence_gaps:
+            print(f"  - {gap}")
+
+    if synthesis.limitations:
+        print("\nLimitations:")
+        for limitation in synthesis.limitations:
+            print(f"  - {limitation}")
+
+    print("\n" + "=" * 60)
+
+
+def display_research_report(result: dict) -> None:
+    """Display the assembled final research report and references."""
+    report = result.get("research_report")
+    if report is None:
+        print("\nNo research report was returned.")
+        return
+
+    print("\n" + "=" * 60)
+    print("RESEARCH REPORT")
+    print("=" * 60)
+    print(f"\nTitle: {report.title}")
+    print(f"\nExecutive summary:\n{report.executive_summary}")
+
+    for section in report.sections:
+        print(f"\n## {section.title}\n{section.content}")
+        if section.evidence_ids:
+            print(f"Evidence IDs: {', '.join(section.evidence_ids)}")
+
+    print(f"\nConclusion:\n{report.conclusion}")
+
+    if report.limitations:
+        print("\nLimitations:")
+        for limitation in report.limitations:
+            print(f"  - {limitation}")
+
+    print(f"\nReferences: {len(report.references)}")
+    for index, reference in enumerate(report.references, start=1):
+        print(f"  [{index}] {reference.source_title}")
+        print(f"      URL: {reference.source_url}")
+        print(f"      Evidence IDs: {', '.join(reference.evidence_ids)}")
+
+    print("\n" + "=" * 60)
+
+
 def run_interactive_session(graph, user_query):
     """Run a research workflow with interactive clarification."""
     config = {
@@ -253,6 +333,12 @@ def main():
     evidence_analysis_service = EvidenceAnalysisService(
         analyzer=evidence_analyzer
     )
+    research_synthesizer = ResearchSynthesizer(llm=llm)
+    research_synthesis_service = ResearchSynthesisService(
+        synthesizer=research_synthesizer
+    )
+    report_writer = ReportWriter(llm=llm)
+    report_assembly_service = ReportAssemblyService()
 
     checkpointer = InMemorySaver()
     graph = build_research_graph(
@@ -261,6 +347,9 @@ def main():
         research_executor=research_executor,
         evidence_processor=evidence_processor,
         evidence_analysis_service=evidence_analysis_service,
+        research_synthesis_service=research_synthesis_service,
+        report_writer=report_writer,
+        report_assembly_service=report_assembly_service,
         checkpointer=checkpointer,
     )
 
@@ -274,6 +363,8 @@ def main():
         display_research_execution(result)
         display_evidence_processing(result)
         display_research_analysis(result)
+        display_research_synthesis(result)
+        display_research_report(result)
     else:
         print("\nThe research workflow finished without a plan.")
 
