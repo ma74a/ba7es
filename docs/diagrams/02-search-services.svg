@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 895 925" width="895" height="925" style="background:#0d0d0d">
+<defs>
+  <style>
+    .title { font-family: 'JetBrains Mono', 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', monospace; font-size: 16px; font-weight: 700; fill: #ededed; }
+    .subtitle { font-family: 'JetBrains Mono', 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', monospace; font-size: 11px; fill: #7e7e7e; }
+    .cls-title { font-family: 'JetBrains Mono', 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', monospace; font-size: 13.5px; font-weight: 700; fill: #f0f0f0; }
+    .cls-stereo { font-family: 'JetBrains Mono', 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', monospace; font-size: 10px; fill: #8c8c8c; }
+    .cls-attr { font-family: 'JetBrains Mono', 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', monospace; font-size: 12px; fill: #b0b0b0; }
+    .cls-priv { font-family: 'JetBrains Mono', 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', monospace; font-size: 12px; fill: #909090; }
+    .cls-meth { font-family: 'JetBrains Mono', 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', monospace; font-size: 12px; fill: #d0d0d0; }
+    .edge-lbl { font-family: 'JetBrains Mono', 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', monospace; font-size: 10.5px; fill: #a6a6a6; }
+  </style>
+</defs>
+<rect x="0" y="0" width="895" height="925" fill="#0d0d0d"/>
+<rect x="14" y="14" width="867" height="897" rx="4" fill="#101010" stroke="#2c2c2c" stroke-width="1"/>
+<text x="36" y="46" class="title">ba7es — Search, Extraction &amp; Execution Services</text>
+<text x="36" y="64" class="subtitle">src/deep_research/services/</text>
+<path d="M 380.0,231.0 L 380.0,245.0 L 225.0,245.0 L 225.0,280.0" fill="none" stroke="#9e9e9e" stroke-width="1.25" stroke-dasharray="5,4" stroke-linejoin="round"/>
+<polyline points="220.0,271.0 225.0,280.0 230.0,271.0" fill="none" stroke="#b0b0b0" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="241.4" y="236.0" width="37.2" height="16" rx="3" fill="#101010"/>
+<text x="260.0" y="248.0" text-anchor="middle" class="edge-lbl">uses</text>
+<path d="M 510.0,231.0 L 510.0,245.0 L 645.0,245.0 L 645.0,280.0" fill="none" stroke="#9e9e9e" stroke-width="1.25" stroke-dasharray="5,4" stroke-linejoin="round"/>
+<polyline points="640.0,271.0 645.0,280.0 650.0,271.0" fill="none" stroke="#b0b0b0" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="591.4" y="236.0" width="37.2" height="16" rx="3" fill="#101010"/>
+<text x="610.0" y="248.0" text-anchor="middle" class="edge-lbl">uses</text>
+<path d="M 225.0,380.0 L 225.0,495.0" fill="none" stroke="#9e9e9e" stroke-width="1.25" stroke-dasharray="5,4" stroke-linejoin="round"/>
+<polyline points="220.0,486.0 225.0,495.0 230.0,486.0" fill="none" stroke="#b0b0b0" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="206.4" y="403.0" width="37.2" height="16" rx="3" fill="#101010"/>
+<text x="225.0" y="415.0" text-anchor="middle" class="edge-lbl">uses</text>
+<path d="M 575.0,434.0 L 575.0,458.0 L 280.0,458.0 L 280.0,495.0" fill="none" stroke="#9e9e9e" stroke-width="1.25" stroke-dasharray="5,4" stroke-linejoin="round"/>
+<polyline points="275.0,486.0 280.0,495.0 285.0,486.0" fill="none" stroke="#b0b0b0" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="409.4" y="449.0" width="37.2" height="16" rx="3" fill="#101010"/>
+<text x="428.0" y="461.0" text-anchor="middle" class="edge-lbl">uses</text>
+<path d="M 645.0,434.0 L 645.0,495.0" fill="none" stroke="#9e9e9e" stroke-width="1.25" stroke-dasharray="5,4" stroke-linejoin="round"/>
+<polyline points="640.0,486.0 645.0,495.0 650.0,486.0" fill="none" stroke="#b0b0b0" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="626.4" y="449.0" width="37.2" height="16" rx="3" fill="#101010"/>
+<text x="645.0" y="461.0" text-anchor="middle" class="edge-lbl">uses</text>
+<path d="M 225.0,645.0 L 225.0,589.0" fill="none" stroke="#9e9e9e" stroke-width="1.25" stroke-dasharray="5,4" stroke-linejoin="round"/>
+<polygon points="225.0,589.0 230.0,598.0 220.0,598.0" fill="#101010" stroke="#b0b0b0" stroke-width="1.3" stroke-linejoin="round"/>
+<rect x="186.0" y="599.0" width="78.0" height="16" rx="3" fill="#101010"/>
+<text x="225.0" y="611.0" text-anchor="middle" class="edge-lbl">implements</text>
+<path d="M 645.0,645.0 L 645.0,589.0" fill="none" stroke="#9e9e9e" stroke-width="1.25" stroke-dasharray="5,4" stroke-linejoin="round"/>
+<polygon points="645.0,589.0 650.0,598.0 640.0,598.0" fill="#101010" stroke="#b0b0b0" stroke-width="1.3" stroke-linejoin="round"/>
+<rect x="606.0" y="599.0" width="78.0" height="16" rx="3" fill="#101010"/>
+<text x="645.0" y="611.0" text-anchor="middle" class="edge-lbl">implements</text>
+<path d="M 225.0,745.0 L 225.0,790.0" fill="none" stroke="#9e9e9e" stroke-width="1.25" stroke-dasharray="5,4" stroke-linejoin="round"/>
+<polyline points="220.0,781.0 225.0,790.0 230.0,781.0" fill="none" stroke="#b0b0b0" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="199.6" y="749.0" width="50.8" height="16" rx="3" fill="#101010"/>
+<text x="225.0" y="761.0" text-anchor="middle" class="edge-lbl">raises</text>
+<path d="M 645.0,745.0 L 645.0,790.0" fill="none" stroke="#9e9e9e" stroke-width="1.25" stroke-dasharray="5,4" stroke-linejoin="round"/>
+<polyline points="640.0,781.0 645.0,790.0 650.0,781.0" fill="none" stroke="#b0b0b0" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="619.6" y="749.0" width="50.8" height="16" rx="3" fill="#101010"/>
+<text x="645.0" y="761.0" text-anchor="middle" class="edge-lbl">raises</text>
+<rect x="325.0" y="95.0" width="240.0" height="136.0" rx="6" fill="#161616" stroke="#424242" stroke-width="1.2"/>
+<path d="M 325.0,101.0 Q 325.0,95.0 331.0,95.0 L 559.0,95.0 Q 565.0,95.0 565.0,101.0 L 565.0,133.0 L 325.0,133.0 Z" fill="#1d1d1d" stroke="#424242" stroke-width="1.2"/>
+<text x="445.0" y="119.0" text-anchor="middle" class="cls-title">ResearchExecutor</text>
+<text x="341.0" y="157.0" class="cls-priv">_quick_search</text>
+<text x="341.0" y="175.0" class="cls-priv">_deep_search</text>
+<text x="341.0" y="193.0" class="cls-meth">+run(plan)</text>
+<text x="341.0" y="211.0" class="cls-priv">-_execute_question()</text>
+<rect x="115.0" y="280.0" width="220.0" height="100.0" rx="6" fill="#161616" stroke="#424242" stroke-width="1.2"/>
+<path d="M 115.0,286.0 Q 115.0,280.0 121.0,280.0 L 329.0,280.0 Q 335.0,280.0 335.0,286.0 L 335.0,318.0 L 115.0,318.0 Z" fill="#1d1d1d" stroke="#424242" stroke-width="1.2"/>
+<text x="225.0" y="304.0" text-anchor="middle" class="cls-title">QuickSearchService</text>
+<text x="131.0" y="342.0" class="cls-priv">_search_provider</text>
+<text x="131.0" y="360.0" class="cls-meth">+run(request)</text>
+<rect x="520.0" y="280.0" width="250.0" height="154.0" rx="6" fill="#161616" stroke="#424242" stroke-width="1.2"/>
+<path d="M 520.0,286.0 Q 520.0,280.0 526.0,280.0 L 764.0,280.0 Q 770.0,280.0 770.0,286.0 L 770.0,318.0 L 520.0,318.0 Z" fill="#1d1d1d" stroke="#424242" stroke-width="1.2"/>
+<text x="645.0" y="304.0" text-anchor="middle" class="cls-title">DeepSearchService</text>
+<text x="536.0" y="342.0" class="cls-priv">_search_provider</text>
+<text x="536.0" y="360.0" class="cls-priv">_content_extractor</text>
+<text x="536.0" y="378.0" class="cls-priv">_max_sources_to_extract</text>
+<text x="536.0" y="396.0" class="cls-meth">+run(request)</text>
+<text x="536.0" y="414.0" class="cls-priv">-_deduplicate()</text>
+<rect x="115.0" y="495.0" width="220.0" height="94.0" rx="6" fill="#161616" stroke="#424242" stroke-width="1.2"/>
+<path d="M 115.0,501.0 Q 115.0,495.0 121.0,495.0 L 329.0,495.0 Q 335.0,495.0 335.0,501.0 L 335.0,545.0 L 115.0,545.0 Z" fill="#1d1d1d" stroke="#424242" stroke-width="1.2"/>
+<text x="225.0" y="512.0" text-anchor="middle" class="cls-stereo">«Protocol»</text>
+<text x="225.0" y="532.0" text-anchor="middle" class="cls-title">SearchProvider</text>
+<text x="131.0" y="569.0" class="cls-meth">+search(request)</text>
+<rect x="535.0" y="495.0" width="220.0" height="94.0" rx="6" fill="#161616" stroke="#424242" stroke-width="1.2"/>
+<path d="M 535.0,501.0 Q 535.0,495.0 541.0,495.0 L 749.0,495.0 Q 755.0,495.0 755.0,501.0 L 755.0,545.0 L 535.0,545.0 Z" fill="#1d1d1d" stroke="#424242" stroke-width="1.2"/>
+<text x="645.0" y="512.0" text-anchor="middle" class="cls-stereo">«Protocol»</text>
+<text x="645.0" y="532.0" text-anchor="middle" class="cls-title">ContentExtractor</text>
+<text x="551.0" y="569.0" class="cls-meth">+extract(request)</text>
+<rect x="108.0" y="645.0" width="234.0" height="100.0" rx="6" fill="#161616" stroke="#424242" stroke-width="1.2"/>
+<path d="M 108.0,651.0 Q 108.0,645.0 114.0,645.0 L 336.0,645.0 Q 342.0,645.0 342.0,651.0 L 342.0,683.0 L 108.0,683.0 Z" fill="#1d1d1d" stroke="#424242" stroke-width="1.2"/>
+<text x="225.0" y="669.0" text-anchor="middle" class="cls-title">TavilySearchProvider</text>
+<text x="124.0" y="707.0" class="cls-priv">_client</text>
+<text x="124.0" y="725.0" class="cls-meth">+search(request)</text>
+<rect x="522.0" y="645.0" width="246.0" height="100.0" rx="6" fill="#161616" stroke="#424242" stroke-width="1.2"/>
+<path d="M 522.0,651.0 Q 522.0,645.0 528.0,645.0 L 762.0,645.0 Q 768.0,645.0 768.0,651.0 L 768.0,683.0 L 522.0,683.0 Z" fill="#1d1d1d" stroke="#424242" stroke-width="1.2"/>
+<text x="645.0" y="669.0" text-anchor="middle" class="cls-title">TavilyContentExtractor</text>
+<text x="538.0" y="707.0" class="cls-priv">_client</text>
+<text x="538.0" y="725.0" class="cls-meth">+extract(request)</text>
+<rect x="102.0" y="790.0" width="246.0" height="94.0" rx="6" fill="#161616" stroke="#424242" stroke-width="1.2"/>
+<path d="M 102.0,796.0 Q 102.0,790.0 108.0,790.0 L 342.0,790.0 Q 348.0,790.0 348.0,796.0 L 348.0,840.0 L 102.0,840.0 Z" fill="#1d1d1d" stroke="#424242" stroke-width="1.2"/>
+<text x="225.0" y="807.0" text-anchor="middle" class="cls-stereo">«SearchError»</text>
+<text x="225.0" y="827.0" text-anchor="middle" class="cls-title">SearchProviderError</text>
+<text x="118.0" y="864.0" class="cls-attr">raised on search failure</text>
+<rect x="517.0" y="790.0" width="256.0" height="94.0" rx="6" fill="#161616" stroke="#424242" stroke-width="1.2"/>
+<path d="M 517.0,796.0 Q 517.0,790.0 523.0,790.0 L 767.0,790.0 Q 773.0,790.0 773.0,796.0 L 773.0,840.0 L 517.0,840.0 Z" fill="#1d1d1d" stroke="#424242" stroke-width="1.2"/>
+<text x="645.0" y="807.0" text-anchor="middle" class="cls-stereo">«ExtractionError»</text>
+<text x="645.0" y="827.0" text-anchor="middle" class="cls-title">ExtractionProviderError</text>
+<text x="533.0" y="864.0" class="cls-attr">raised on extract failure</text>
+</svg>

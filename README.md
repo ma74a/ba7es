@@ -1,35 +1,30 @@
 # ba7es
 
-An interactive deep research workflow built with Python, LangGraph, Gemini/Ollama, and Tavily.
+An interactive deep research assistant built with Python, LangGraph, Gemini/Ollama, and Tavily.
 
-## What We Built
+It takes a research question, asks for clarification when needed, searches the web, analyzes the collected evidence, and produces a cited research report.
 
-- **Configuration & Schemas** — Pydantic settings (`src/deep_research/config.py`) and structured models (`src/deep_research/schemas/`) for scoping, planning, search, extraction, sources, execution, and evidence (in progress).
-- **LLM Providers** — A common LLM interface (`src/deep_research/llms/`) with Google Gemini (`google-genai` and LangChain) and local Ollama backends.
-- **Agents & Prompts** —
-  - `ScopingAgent` (`src/deep_research/agents/scoping.py`): asks clarifying questions when needed or produces a structured research brief.
-  - `ResearchPlanner` (`src/deep_research/agents/planner.py`): turns a research brief into sub-questions, search strategies (`quick` / `deep`), and search queries.
-- **Search & Execution Services** (`src/deep_research/services/`) —
-  - Tavily web search and content extraction providers.
-  - `QuickSearchService` for fast snippet search.
-  - `DeepSearchService` for deduplicated search plus full-page content extraction.
-  - `ResearchExecutor` to run each planned question with its assigned strategy and deduplicate sources by URL.
-- **LangGraph Workflow** (`src/deep_research/workflows/research_graph.py`) — Connects scoping, interactive clarification (`interrupt`/`resume`), planning, and research execution (see [docs/research_graph.md](docs/research_graph.md)).
-- **Tests** (`tests/`) — Unit tests for schemas, prompts, LLMs, agents, search/extraction services, and the workflow graph.
-
-## Workflow
+## How It Works
 
 ```mermaid
-flowchart TD
-    start([Start]) --> scoping["scoping_node (Scoping Agent)"]
-    scoping -->|clarification| clarification["clarification_node (User Interrupt)"]
-    clarification --> scoping
-    scoping -->|planning| planning["planning_node (Research Planner)"]
-    planning --> execution["research_execution (Quick / Deep Search)"]
-    execution --> finish([End])
+flowchart LR
+    A[Question] --> B[Scoping]
+    B --> C[Clarification<br/>if needed]
+    C --> B
+    B --> D[Planning]
+    D --> E[Web Search & Extraction]
+    E --> F[Evidence Processing]
+    F --> G[Analysis]
+    G --> H[Synthesis]
+    H --> I[Final Report]
 ```
 
-See [docs/research_graph.md](docs/research_graph.md) for the raw graph export from `build_research_graph()`.
+1. **Scoping** — Checks whether the request is clear, asks questions if needed, and creates a research brief.
+2. **Planning** — Breaks the brief into research questions and search queries.
+3. **Search** — Runs quick or deep Tavily searches and extracts page content.
+4. **Evidence** — Splits sources into traceable passages.
+5. **Analysis & Synthesis** — Finds conclusions, conflicts, and gaps, then combines them into one answer.
+6. **Report** — Writes a structured report with numbered references.
 
 ## Setup
 
@@ -40,28 +35,40 @@ uv sync
 cp .env.example .env
 ```
 
-Fill in your API keys in `.env` (see [.env.example](.env.example)).
+Add your API keys to `.env`.
 
 ## Usage
 
-Run the full interactive research workflow (requires `GEMINI_API_KEY`, `GEMINI_MODEL`, and `TAVILY_API_KEY`):
+Run the full workflow:
 
 ```bash
 uv run python scripts/run_research.py "Your research topic"
 ```
 
-Run individual scripts:
+Run it with live step-by-step progress:
 
 ```bash
-uv run python scripts/run_scoping.py
-uv run python scripts/run_scoping_ollama.py
-uv run python scripts/run_planner.py
-uv run python scripts/test_tavily.py
-uv run python scripts/test_extraction.py
+uv run python scripts/track_run_research.py "Your research topic"
 ```
 
-Run the test suite:
+Run tests:
 
 ```bash
 uv run pytest
 ```
+
+## Project Layout
+
+- `src/deep_research/agents/` — Scoping, planning, analysis, synthesis, and report agents.
+- `src/deep_research/services/` — Search providers, evidence processing, and workflow services.
+- `src/deep_research/schemas/` — Pydantic data models.
+- `src/deep_research/prompts/` — LLM prompt builders.
+- `src/deep_research/workflows/` — LangGraph workflow and shared state.
+- `scripts/` — Runnable demo and workflow scripts.
+- `docs/` — Architecture notes and diagrams.
+
+## Documentation
+
+- [Workflow diagrams](docs/diagrams/README.md)
+- [Execution track](docs/RUN_RESEARCH_TRACK.md)
+- [Research graph](docs/diagrams/research_graph.md)
