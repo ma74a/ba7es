@@ -6,10 +6,11 @@ Responsibility:
 Inputs / Outputs:
     Declares ClarificationMessage (question, answer) and ResearchState
     (required user_query plus optional scoping, clarification history, plan,
-    execution, evidence, and research_analysis fields).
+    execution, evidence, analysis, synthesis, and report fields).
 Interactions:
     Imports ResearchPlan, ResearchExecutionResult, EvidenceProcessingResult,
-    and ResearchAnalysisResult; consumed by workflows.research_graph.
+    ResearchAnalysisResult, ResearchSynthesisResult, and ResearchReport;
+    consumed by workflows.research_graph.
 Out of scope:
     Does not perform runtime validation (handled by Pydantic schemas), define
     state reducers, or implement workflow node logic.
@@ -21,6 +22,8 @@ from deep_research.schemas.analysis import ResearchAnalysisResult
 from deep_research.schemas.evidence import EvidenceProcessingResult
 from deep_research.schemas.execution import ResearchExecutionResult
 from deep_research.schemas.planning import ResearchPlan
+from deep_research.schemas.synthesis import ResearchSynthesisResult
+from deep_research.schemas.report import ResearchReport
 
 
 
@@ -43,3 +46,5 @@ class ResearchState(TypedDict):
     research_execution: NotRequired[ResearchExecutionResult]
     evidence_processing: NotRequired[EvidenceProcessingResult]
     research_analysis: NotRequired[ResearchAnalysisResult]
+    research_synthesis: NotRequired[ResearchSynthesisResult]
+    research_report: NotRequired[ResearchReport]

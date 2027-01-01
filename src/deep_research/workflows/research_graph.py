@@ -2,20 +2,24 @@
 
 Responsibility:
     Assemble and compile the stateful research workflow coordinating scoping,
-    interrupt-driven clarification loops, planning, search execution, and
-    evidence processing.
+    interrupt-driven clarification loops, planning, search execution, evidence
+    processing, evidence analysis, research synthesis, and final report
+    writing/assembly.
 Inputs / Outputs:
     build_research_graph receives scoping_agent, research_planner,
-    research_executor, evidence_processor, and optional checkpointer;
-    returns a compiled LangGraph runnable accepting ResearchState dicts
-    (or Command(resume=...)) and returning updated state or __interrupt__.
+    research_executor, evidence_processor, evidence_analysis_service,
+    research_synthesis_service, report_writer, report_assembly_service, and
+    optional checkpointer; returns a compiled LangGraph runnable accepting
+    ResearchState dicts (or Command(resume=...)) and returning updated state
+    or __interrupt__.
 Interactions:
     Uses langgraph.graph.StateGraph / interrupt, ResearchState,
-    ClarificationMessage, ScopingAgent, ResearchPlanner,
-    ResearchExecutor, and EvidenceProcessor.
+    ClarificationMessage, ScopingAgent, ResearchPlanner, ResearchExecutor,
+    EvidenceProcessor, EvidenceAnalysisService, ResearchSynthesisService,
+    ReportWriter, and ReportAssemblyService.
 Out of scope:
     Does not handle terminal/UI I/O, configure LLM or Tavily clients, persist
-    checkpoints itself, or include an evidence-analysis/reporting node.
+    checkpoints itself, or render the report to markdown/HTML.
 """
 
 from langgraph.graph import StateGraph, START, END
@@ -28,6 +32,9 @@ from deep_research.workflows.state import ResearchState, ClarificationMessage
 from deep_research.services.research_executor import ResearchExecutor
 from deep_research.services.evidence_processor import EvidenceProcessor
 from deep_research.services.evidence_analysis import EvidenceAnalysisService
+from deep_research.services.research_synthesis import ResearchSynthesisService
+from deep_research.agents.report_writer import ReportWriter
+from deep_research.services.report_assembly import ReportAssemblyService
 
 
 def build_research_graph(
@@ -36,6 +43,9 @@ def build_research_graph(
     research_executor: ResearchExecutor,
     evidence_processor: EvidenceProcessor,
     evidence_analysis_service: EvidenceAnalysisService,
+    research_synthesis_service: ResearchSynthesisService,
+    report_writer: ReportWriter,
+    report_assembly_service: ReportAssemblyService,
     checkpointer=None
 ):
     """Build the interactive research workflow."""
@@ -128,6 +138,42 @@ def build_research_graph(
         return {"research_analysis": analysis}
 
 
+    def research_synthesis_node(
+        state: ResearchState,
+        research_synthesis_service: ResearchSynthesisService,
+    ) -> dict:
+        plan = state["research_plan"]
+        analysis = state["research_analysis"]
+
+        synthesis = research_synthesis_service.synthesize(
+            plan=plan,
+            analysis=analysis,
+        )
+
+        return {"research_synthesis": synthesis}
+
+
+    def report_writing_node(
+        state: ResearchState,
+        report_writer: ReportWriter,
+        report_assembly_service: ReportAssemblyService,
+    ) -> dict:
+        synthesis = state["research_synthesis"]
+        evidence = state["evidence_processing"]
+
+        draft = report_writer.write(
+            synthesis=synthesis,
+            evidence=evidence,
+        )
+
+        report = report_assembly_service.assemble(
+            draft=draft,
+            evidence=evidence,
+        )
+
+        return {"research_report": report}
+
+
 
     def route_after_scoping(state: ResearchState) -> str:
         """Choose the next node based on the scoping result."""
@@ -147,12 +193,27 @@ def build_research_graph(
         research_execution_node,
     )
     graph.add_node(
-    "evidence_analysis",
-    lambda state: evidence_analysis_node(
-        state,
-        evidence_analysis_service,
-    ),
-)
+        "evidence_analysis",
+        lambda state: evidence_analysis_node(
+            state,
+            evidence_analysis_service,
+        ),
+    )
+    graph.add_node(
+        "research_synthesis",
+        lambda state: research_synthesis_node(
+            state,
+            research_synthesis_service,
+        ),
+    )
+    graph.add_node(
+        "report_writing",
+        lambda state: report_writing_node(
+            state,
+            report_writer,
+            report_assembly_service,
+        ),
+    )
 
     graph.add_edge(START, "scoping_node")
     graph.add_conditional_edges(
@@ -167,6 +228,8 @@ def build_research_graph(
     graph.add_edge("planning_node", "research_execution")
     graph.add_edge("research_execution", "evidence_processing")
     graph.add_edge("evidence_processing", "evidence_analysis")
-    graph.add_edge("evidence_analysis", END)
+    graph.add_edge("evidence_analysis", "research_synthesis")
+    graph.add_edge("research_synthesis", "report_writing")
+    graph.add_edge("report_writing", END)
 
     return graph.compile(checkpointer=checkpointer)
