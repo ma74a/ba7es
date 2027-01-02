@@ -39,7 +39,7 @@ class SearchRequest(BaseModel):
         le=10,
         description="Maximum number of search results."
     )
-    topic: Literal["general", "news", "finance", "ai"] = Field(
+    topic: Literal["general", "news", "finance"] = Field(
         default="general",
         description="Category of the search.",
     )
