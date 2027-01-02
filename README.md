@@ -51,11 +51,23 @@ Run it with live step-by-step progress:
 uv run python scripts/track_run_research.py "Your research topic"
 ```
 
-Run tests:
+Run the local web UI (FastAPI backend in `ui/app.py`):
 
 ```bash
-uv run pytest
+uv run python -m ui
 ```
+
+Then open <http://127.0.0.1:8000>. The UI runs the same workflow with live streamed progress, asks clarification questions inline, and shows the report, synthesis, analysis, evidence, execution, and plan in tabbed views.
+
+FastAPI API documentation is available at <http://127.0.0.1:8000/docs>. The UI uses the NDJSON streaming endpoints (`POST /api/run/stream` and `POST /api/resume/stream`), while `POST /api/run`, `POST /api/resume`, and `GET /api/health` provide standard JSON endpoints.
+
+For development with auto-reload:
+
+```bash
+uv run uvicorn ui.app:app --reload
+```
+
+
 
 ## Project Layout
 
@@ -64,6 +76,7 @@ uv run pytest
 - `src/deep_research/schemas/` — Pydantic data models.
 - `src/deep_research/prompts/` — LLM prompt builders.
 - `src/deep_research/workflows/` — LangGraph workflow and shared state.
+- `ui/` — FastAPI backend (`app.py`, `service.py`, `schemas.py`) and web frontend (`index.html`, `static/`).
 - `scripts/` — Runnable demo and workflow scripts.
 - `docs/` — Architecture notes and diagrams.
 
